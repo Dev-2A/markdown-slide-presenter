@@ -10,6 +10,7 @@ function SlidePreview({
   onGoTo,
   isFirst,
   isLast,
+  slideTheme,
 }) {
   const [showNotes, setShowNotes] = useState(false);
   const slide = slides[currentSlide];
@@ -17,7 +18,6 @@ function SlidePreview({
 
   return (
     <div className="flex flex-col h-full">
-      {/* 상단 바 */}
       <div className="px-3 py-2 bg-gray-900 border-b border-gray-800 text-sm text-gray-400 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span>👁️ 슬라이드 미리보기</span>
@@ -61,17 +61,16 @@ function SlidePreview({
         </div>
       </div>
 
-      {/* 슬라이드 렌더링 영역 */}
       <div className="flex-1 flex flex-col overflow-hidden">
         <div
-          className={`flex-1 flex items-center justify-center p-8 overflow-auto bg-gray-950 ${showNotes && slide?.note ? "" : ""}`}
+          className={`flex-1 flex items-center justify-center p-8 overflow-auto ${slideTheme.containerBg}`}
         >
           <div
             key={currentSlide}
-            className="slide-enter w-full max-w-3xl bg-gray-900/50 rounded-2xl p-10 min-h-100 flex flex-col justify-center border border-gray-800/50 shadow-2xl"
+            className={`slide-enter w-full max-w-3xl rounded-2xl p-10 min-h-100 flex flex-col justify-center border shadow-2xl ${slideTheme.slideBg} ${slideTheme.slideBorder}`}
           >
             {slide ? (
-              <MarkdownRenderer content={slide.content} />
+              <MarkdownRenderer content={slide.content} theme={slideTheme} />
             ) : (
               <p className="text-gray-600 text-center text-lg">
                 마크다운을 입력하면 슬라이드가 여기에 표시됩니다.
@@ -80,7 +79,6 @@ function SlidePreview({
           </div>
         </div>
 
-        {/* 발표자 노트 미리보기 */}
         {showNotes && (
           <div className="shrink-0 border-t border-yellow-600/20 bg-yellow-950/10">
             <div className="px-4 py-3 max-h-36 overflow-auto">
@@ -101,7 +99,6 @@ function SlidePreview({
         )}
       </div>
 
-      {/* 하단 네비게이션 바 */}
       <SlideNavigationBar
         slides={slides}
         currentSlide={currentSlide}

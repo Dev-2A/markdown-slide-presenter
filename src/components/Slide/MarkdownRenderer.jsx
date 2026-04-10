@@ -3,7 +3,22 @@ import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";
 import rehypeRaw from "rehype-raw";
 
-function MarkdownRenderer({ content }) {
+function MarkdownRenderer({ content, theme }) {
+  const gradientStyle = theme
+    ? {
+        background: `linear-gradient(135deg, ${theme.gradientFrom}, ${theme.gradientTo})`,
+        WebkitBackgroundClip: "text",
+        WebkitTextFillColor: "transparent",
+        backgroundClip: "text",
+      }
+    : undefined;
+
+  const codeBlockBg = theme?.codeBlockBg || "#0d1117";
+  const textClass = theme?.textClass || "text-gray-300";
+  const h2Class = theme?.h2Class || "text-white";
+  const h3Class = theme?.h2Class || "text-gray-100";
+  const isLight = theme?.id === "minimal";
+
   return (
     <div className="slide-content prose prose-invert max-w-none">
       <ReactMarkdown
@@ -11,35 +26,41 @@ function MarkdownRenderer({ content }) {
         rehypePlugins={[rehypeHighlight, rehypeRaw]}
         components={{
           h1: ({ children }) => (
-            <h1 className="text-4xl font-bold mb-6">{children}</h1>
+            <h1 className="text-4xl font-bold mb-6" style={gradientStyle}>
+              {children}
+            </h1>
           ),
           h2: ({ children }) => (
-            <h2 className="text-3xl font-bold mb-5 text-white">{children}</h2>
+            <h2 className={`text-3xl font-bold mb-5 ${h2Class}`}>{children}</h2>
           ),
           h3: ({ children }) => (
-            <h3 className="text-2xl font-semibold mb-4 text-gray-100">
+            <h3 className={`text-2xl font-semibold mb-4 ${h3Class}`}>
               {children}
             </h3>
           ),
           h4: ({ children }) => (
-            <h4 className="text-xl font-semibold mb-3 text-gray-200">
+            <h4 className={`text-xl font-semibold mb-3 ${textClass}`}>
               {children}
             </h4>
           ),
 
           p: ({ children }) => (
-            <p className="text-lg leading-relaxed mb-4 text-gray-300">
+            <p className={`text-lg leading-relaxed mb-4 ${textClass}`}>
               {children}
             </p>
           ),
 
           ul: ({ children }) => (
-            <ul className="list-disc list-inside space-y-2 mb-4 text-gray-300 text-lg">
+            <ul
+              className={`list-disc list-inside space-y-2 mb-4 text-lg ${textClass}`}
+            >
               {children}
             </ul>
           ),
           ol: ({ children }) => (
-            <ol className="list-decimal list-inside space-y-2 mb-4 text-gray-300 text-lg">
+            <ol
+              className={`list-decimal list-inside space-y-2 mb-4 text-lg ${textClass}`}
+            >
               {children}
             </ol>
           ),
@@ -49,14 +70,17 @@ function MarkdownRenderer({ content }) {
             if (inline) {
               return (
                 <code
-                  className="bg-gray-800 text-blue-300 px-1.5 py-0.5 rounded text-base font-mono"
+                  className={`px-1.5 py-0.5 rounded text-base font-mono ${
+                    isLight
+                      ? "bg-gray-200 text-blue-700"
+                      : "bg-gray-800 text-blue-300"
+                  }`}
                   {...props}
                 >
                   {children}
                 </code>
               );
             }
-            // className에서 언어명 추출 (예: "hljs language-javascript" → "javascript")
             const lang =
               className?.replace(/hljs\s*/, "").replace("language-", "") || "";
             return (
@@ -71,22 +95,36 @@ function MarkdownRenderer({ content }) {
           },
 
           pre: ({ children }) => (
-            <pre className="bg-[#0d1117] border border-gray-800 rounded-lg p-5 mb-4 overflow-x-auto">
+            <pre
+              className="border rounded-lg p-5 mb-4 overflow-x-auto"
+              style={{
+                backgroundColor: codeBlockBg,
+                borderColor: isLight ? "#e5e7eb" : "#1f2937",
+              }}
+            >
               {children}
             </pre>
           ),
 
           table: ({ children }) => (
-            <div className="overflow-x-auto mb-4 rounded-lg border border-gray-700">
+            <div
+              className={`overflow-x-auto mb-4 rounded-lg border ${isLight ? "border-gray-300" : "border-gray-700"}`}
+            >
               <table className="w-full border-collapse">{children}</table>
             </div>
           ),
           thead: ({ children }) => (
-            <thead className="bg-gray-800/80">{children}</thead>
+            <thead className={isLight ? "bg-gray-100" : "bg-gray-800/80"}>
+              {children}
+            </thead>
           ),
           th: ({ children, style }) => (
             <th
-              className="border-b border-gray-700 px-4 py-2.5 text-sm font-semibold text-gray-200"
+              className={`border-b px-4 py-2.5 text-sm font-semibold ${
+                isLight
+                  ? "border-gray-300 text-gray-700"
+                  : "border-gray-700 text-gray-200"
+              }`}
               style={style}
             >
               {children}
@@ -94,7 +132,11 @@ function MarkdownRenderer({ content }) {
           ),
           td: ({ children, style }) => (
             <td
-              className="border-b border-gray-800 px-4 py-2 text-sm text-gray-300"
+              className={`border-b px-4 py-2 text-sm ${
+                isLight
+                  ? "border-gray-200 text-gray-600"
+                  : "border-gray-800 text-gray-300"
+              }`}
               style={style}
             >
               {children}
@@ -102,7 +144,13 @@ function MarkdownRenderer({ content }) {
           ),
 
           blockquote: ({ children }) => (
-            <blockquote className="border-l-4 border-blue-500 pl-4 py-2 mb-4 bg-blue-500/5 rounded-r-lg text-gray-400 italic">
+            <blockquote
+              className={`border-l-4 pl-4 py-2 mb-4 rounded-r-lg italic ${
+                isLight
+                  ? "border-blue-400 bg-blue-50 text-gray-500"
+                  : "border-blue-500 bg-blue-500/5 text-gray-400"
+              }`}
+            >
               {children}
             </blockquote>
           ),
@@ -128,7 +176,9 @@ function MarkdownRenderer({ content }) {
                 className="max-w-full max-h-100 h-auto rounded-lg mx-auto shadow-lg"
               />
               {alt && alt !== "" && (
-                <figcaption className="text-center text-sm text-gray-500 mt-2">
+                <figcaption
+                  className={`text-center text-sm mt-2 ${isLight ? "text-gray-400" : "text-gray-500"}`}
+                >
                   {alt}
                 </figcaption>
               )}
@@ -136,10 +186,18 @@ function MarkdownRenderer({ content }) {
           ),
 
           strong: ({ children }) => (
-            <strong className="font-bold text-white">{children}</strong>
+            <strong
+              className={`font-bold ${isLight ? "text-gray-900" : "text-white"}`}
+            >
+              {children}
+            </strong>
           ),
           em: ({ children }) => (
-            <em className="italic text-gray-200">{children}</em>
+            <em
+              className={`italic ${isLight ? "text-gray-700" : "text-gray-200"}`}
+            >
+              {children}
+            </em>
           ),
           del: ({ children }) => (
             <del className="text-gray-500 line-through">{children}</del>

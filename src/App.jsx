@@ -6,14 +6,15 @@ import SlideThumbnail from "./components/Slide/SlideThumbnail";
 import PresentationMode from "./components/Presenter/PresentationMode";
 import PresenterMode from "./components/Presenter/PresenterMode";
 import ShareModal from "./components/Layout/ShareModal";
+import ThemeSelector from "./components/Layout/ThemeSelector";
 import { parseSlides } from "./utils/parseSlides";
 import { useSlideNavigation } from "./hooks/useSlideNavigation";
 import { useKeyboardNavigation } from "./hooks/useKeyboardNavigation";
+import { useTheme } from "./hooks/useTheme";
 import { loadFromURL } from "./utils/urlShare";
 import sampleMarkdown from "./data/sampleMarkdown";
 
 function App() {
-  // URL에서 마크다운 로드 시도
   const initial = loadFromURL();
 
   const [markdown, setMarkdown] = useState(initial.markdown || sampleMarkdown);
@@ -22,15 +23,14 @@ function App() {
   const [presenterMode, setPresenterMode] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
 
+  const theme = useTheme();
   const slides = parseSlides(markdown);
   const nav = useSlideNavigation(slides.length);
 
-  // URL에서 슬라이드 번호 복원
   useEffect(() => {
     if (initial.markdown && initial.slideIndex > 0) {
       nav.goTo(initial.slideIndex);
     }
-    // 초기 1회만 실행
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -45,9 +45,7 @@ function App() {
   });
 
   const handlePresent = useCallback(() => {
-    if (slides.length > 0) {
-      setPresentationMode(true);
-    }
+    if (slides.length > 0) setPresentationMode(true);
   }, [slides.length]);
 
   const handleExitPresentation = useCallback(() => {
@@ -55,9 +53,7 @@ function App() {
   }, []);
 
   const handlePresenterMode = useCallback(() => {
-    if (slides.length > 0) {
-      setPresenterMode(true);
-    }
+    if (slides.length > 0) setPresenterMode(true);
   }, [slides.length]);
 
   const handleExitPresenter = useCallback(() => {
@@ -69,7 +65,9 @@ function App() {
   }, []);
 
   return (
-    <div className="h-screen flex flex-col bg-gray-950 text-gray-100">
+    <div
+      className={`h-screen flex flex-col ${theme.editorTheme.bg} ${theme.editorTheme.text}`}
+    >
       {presentationMode && (
         <PresentationMode
           slides={slides}
@@ -80,6 +78,7 @@ function App() {
           isFirst={nav.isFirst}
           isLast={nav.isLast}
           onExit={handleExitPresentation}
+          slideTheme={theme.slideTheme}
         />
       )}
 
@@ -112,11 +111,25 @@ function App() {
         currentSlide={nav.currentSlide}
         showThumbnails={showThumbnails}
         onToggleThumbnails={() => setShowThumbnails((v) => !v)}
+        themeSelector={
+          <ThemeSelector
+            editorTheme={theme.editorTheme}
+            slideTheme={theme.slideTheme}
+            editorThemes={theme.editorThemes}
+            slideThemes={theme.slideThemes}
+            onEditorThemeChange={theme.setEditorTheme}
+            onSlideThemeChange={theme.setSlideTheme}
+          />
+        }
       />
 
       <div className="flex-1 flex overflow-hidden">
-        <div className="w-1/2 border-r border-gray-800">
-          <MarkdownEditor value={markdown} onChange={setMarkdown} />
+        <div className={`w-1/2 border-r ${theme.editorTheme.border}`}>
+          <MarkdownEditor
+            value={markdown}
+            onChange={setMarkdown}
+            editorTheme={theme.editorTheme}
+          />
         </div>
 
         {showThumbnails && (
@@ -138,6 +151,7 @@ function App() {
             onGoTo={nav.goTo}
             isFirst={nav.isFirst}
             isLast={nav.isLast}
+            slideTheme={theme.slideTheme}
           />
         </div>
       </div>

@@ -6,6 +6,7 @@ function Header({
   currentSlide,
   showThumbnails,
   onToggleThumbnails,
+  themeSelector,
 }) {
   return (
     <header className="flex items-center justify-between px-4 py-2 bg-gray-900 border-b border-gray-800">
@@ -35,6 +36,7 @@ function Header({
         >
           🗂️
         </button>
+        {themeSelector}
         <button
           onClick={onShare}
           className="px-3 py-1.5 text-sm bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-md transition-colors cursor-pointer"

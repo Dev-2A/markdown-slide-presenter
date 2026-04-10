@@ -1,14 +1,6 @@
 @import "tailwindcss";
 @import "highlight.js/styles/github-dark.min.css";
 
-/* 슬라이드 콘텐츠 공통 스타일 */
-.slide-content h1 {
-  background: linear-gradient(135deg, #60a5fa, #a78bfa);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
 /* 체크리스트 스타일 */
 .slide-content li:has(> input[type="checkbox"]) {
   list-style: none;
