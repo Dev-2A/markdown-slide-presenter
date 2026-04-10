@@ -11,6 +11,7 @@ import { parseSlides } from "./utils/parseSlides";
 import { useSlideNavigation } from "./hooks/useSlideNavigation";
 import { useKeyboardNavigation } from "./hooks/useKeyboardNavigation";
 import { useTheme } from "./hooks/useTheme";
+import { useMediaQuery } from "./hooks/useMediaQuery";
 import { loadFromURL } from "./utils/urlShare";
 import sampleMarkdown from "./data/sampleMarkdown";
 
@@ -22,6 +23,11 @@ function App() {
   const [presentationMode, setPresentationMode] = useState(false);
   const [presenterMode, setPresenterMode] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
+  // 모바일에서 에디터/미리보기 전환
+  const [mobileView, setMobileView] = useState("preview");
+
+  const isMobile = useMediaQuery("(max-width: 768px)");
+  const isTablet = useMediaQuery("(max-width: 1024px)");
 
   const theme = useTheme();
   const slides = parseSlides(markdown);
@@ -33,6 +39,13 @@ function App() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // 모바일에서 썸네일 자동 숨김
+  useEffect(() => {
+    if (isMobile || isTablet) {
+      setShowThumbnails(false);
+    }
+  }, [isMobile, isTablet]);
 
   const isOverlay = presentationMode || presenterMode;
 
@@ -111,6 +124,9 @@ function App() {
         currentSlide={nav.currentSlide}
         showThumbnails={showThumbnails}
         onToggleThumbnails={() => setShowThumbnails((v) => !v)}
+        isMobile={isMobile}
+        mobileView={mobileView}
+        onMobileViewChange={setMobileView}
         themeSelector={
           <ThemeSelector
             editorTheme={theme.editorTheme}
@@ -124,36 +140,65 @@ function App() {
       />
 
       <div className="flex-1 flex overflow-hidden">
-        <div className={`w-1/2 border-r ${theme.editorTheme.border}`}>
-          <MarkdownEditor
-            value={markdown}
-            onChange={setMarkdown}
-            editorTheme={theme.editorTheme}
-          />
-        </div>
+        {/* 데스크톱 레이아웃 */}
+        {!isMobile ? (
+          <>
+            <div
+              className={`${isTablet ? "w-2/5" : "w-1/2"} border-r ${theme.editorTheme.border}`}
+            >
+              <MarkdownEditor
+                value={markdown}
+                onChange={setMarkdown}
+                editorTheme={theme.editorTheme}
+              />
+            </div>
 
-        {showThumbnails && (
-          <div className="w-52 shrink-0">
-            <SlideThumbnail
-              slides={slides}
-              currentSlide={nav.currentSlide}
-              onGoTo={nav.goTo}
-            />
+            {showThumbnails && !isTablet && (
+              <div className="w-52 shrink-0">
+                <SlideThumbnail
+                  slides={slides}
+                  currentSlide={nav.currentSlide}
+                  onGoTo={nav.goTo}
+                />
+              </div>
+            )}
+
+            <div className="flex-1">
+              <SlidePreview
+                slides={slides}
+                currentSlide={nav.currentSlide}
+                onNext={nav.goNext}
+                onPrev={nav.goPrev}
+                onGoTo={nav.goTo}
+                isFirst={nav.isFirst}
+                isLast={nav.isLast}
+                slideTheme={theme.slideTheme}
+              />
+            </div>
+          </>
+        ) : (
+          /* 모바일 레이아웃: 에디터/미리보기 전환 */
+          <div className="flex-1">
+            {mobileView === "editor" ? (
+              <MarkdownEditor
+                value={markdown}
+                onChange={setMarkdown}
+                editorTheme={theme.editorTheme}
+              />
+            ) : (
+              <SlidePreview
+                slides={slides}
+                currentSlide={nav.currentSlide}
+                onNext={nav.goNext}
+                onPrev={nav.goPrev}
+                onGoTo={nav.goTo}
+                isFirst={nav.isFirst}
+                isLast={nav.isLast}
+                slideTheme={theme.slideTheme}
+              />
+            )}
           </div>
         )}
-
-        <div className="flex-1">
-          <SlidePreview
-            slides={slides}
-            currentSlide={nav.currentSlide}
-            onNext={nav.goNext}
-            onPrev={nav.goPrev}
-            onGoTo={nav.goTo}
-            isFirst={nav.isFirst}
-            isLast={nav.isLast}
-            slideTheme={theme.slideTheme}
-          />
-        </div>
       </div>
     </div>
   );

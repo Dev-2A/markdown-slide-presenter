@@ -1,6 +1,7 @@
 import { useState } from "react";
 import MarkdownRenderer from "./MarkdownRenderer";
 import SlideNavigationBar from "./SlideNavigationBar";
+import { useTouchSwipe } from "../../hooks/useTouchSwipe";
 
 function SlidePreview({
   slides,
@@ -16,11 +17,18 @@ function SlidePreview({
   const slide = slides[currentSlide];
   const hasAnyNotes = slides.some((s) => s.note);
 
+  const swipeHandlers = useTouchSwipe({
+    onSwipeLeft: onNext,
+    onSwipeRight: onPrev,
+  });
+
   return (
     <div className="flex flex-col h-full">
       <div className="px-3 py-2 bg-gray-900 border-b border-gray-800 text-sm text-gray-400 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span>👁️ 슬라이드 미리보기</span>
+          <span>
+            👁️ <span className="hidden sm:inline">슬라이드 미리보기</span>
+          </span>
           {hasAnyNotes && (
             <button
               onClick={() => setShowNotes((v) => !v)}
@@ -34,7 +42,7 @@ function SlidePreview({
               `}
               title="발표자 노트 표시/숨기기"
             >
-              📝 노트
+              📝
             </button>
           )}
         </div>
@@ -46,10 +54,8 @@ function SlidePreview({
           >
             ◀
           </button>
-          <span className="text-xs text-gray-500 min-w-16 text-center">
-            {slides.length > 0
-              ? `${currentSlide + 1} / ${slides.length}`
-              : "0 / 0"}
+          <span className="text-xs text-gray-500 min-w-12 text-center">
+            {slides.length > 0 ? `${currentSlide + 1}/${slides.length}` : "0/0"}
           </span>
           <button
             onClick={onNext}
@@ -63,11 +69,12 @@ function SlidePreview({
 
       <div className="flex-1 flex flex-col overflow-hidden">
         <div
-          className={`flex-1 flex items-center justify-center p-8 overflow-auto ${slideTheme.containerBg}`}
+          className={`flex-1 flex items-center justify-center p-4 sm:p-8 overflow-auto ${slideTheme.containerBg}`}
+          {...swipeHandlers}
         >
           <div
             key={currentSlide}
-            className={`slide-enter w-full max-w-3xl rounded-2xl p-10 min-h-100 flex flex-col justify-center border shadow-2xl ${slideTheme.slideBg} ${slideTheme.slideBorder}`}
+            className={`slide-enter w-full max-w-3xl rounded-2xl p-6 sm:p-10 min-h-75 sm:min-h-100 flex flex-col justify-center border shadow-2xl ${slideTheme.slideBg} ${slideTheme.slideBorder}`}
           >
             {slide ? (
               <MarkdownRenderer content={slide.content} theme={slideTheme} />

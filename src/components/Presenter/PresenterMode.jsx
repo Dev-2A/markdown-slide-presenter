@@ -106,7 +106,7 @@ function PresenterMode({
         </div>
 
         {/* 오른쪽 패널: 다음 슬라이드 + 노트 */}
-        <div className="w-96 shrink-0 flex flex-col">
+        <div className="w-80 lg:w-96 shrink-0 flex flex-col">
           {/* 다음 슬라이드 미리보기 */}
           <div className="flex-1 flex flex-col border-b border-gray-800">
             <div className="px-3 py-1.5 bg-gray-900/50 text-xs text-gray-500 border-b border-gray-800 shrink-0">
