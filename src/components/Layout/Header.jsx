@@ -1,4 +1,11 @@
-function Header({ onPresent, onPresenterMode, slideCount, currentSlide }) {
+function Header({
+  onPresent,
+  onPresenterMode,
+  slideCount,
+  currentSlide,
+  showThumbnails,
+  onToggleThumbnails,
+}) {
   return (
     <header className="flex items-center justify-between px-4 py-2 bg-gray-900 border-b border-gray-800">
       <div className="flex items-center gap-3">
@@ -13,6 +20,20 @@ function Header({ onPresent, onPresenterMode, slideCount, currentSlide }) {
       </div>
 
       <div className="flex items-center gap-2">
+        <button
+          onClick={onToggleThumbnails}
+          className={`
+            px-3 py-1.5 text-sm rounded-md transition-colors cursor-pointer
+            ${
+              showThumbnails
+                ? "bg-gray-700 text-gray-200"
+                : "bg-gray-800 text-gray-400 hover:bg-gray-700"
+            }
+          `}
+          title="슬라이드 목록 토글"
+        >
+          🗂️
+        </button>
         <button
           onClick={onPresenterMode}
           className="px-3 py-1.5 text-sm bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-md transition-colors cursor-pointer"
