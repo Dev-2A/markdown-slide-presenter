@@ -1,5 +1,6 @@
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import rehypeHighlight from "rehype-highlight";
 import rehypeRaw from "rehype-raw";
 
 function MarkdownRenderer({ content }) {
@@ -7,9 +8,8 @@ function MarkdownRenderer({ content }) {
     <div className="slide-content prose prose-invert max-w-none">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
-        rehypePlugins={[rehypeRaw]}
+        rehypePlugins={[rehypeHighlight, rehypeRaw]}
         components={{
-          // 헤딩
           h1: ({ children }) => (
             <h1 className="text-4xl font-bold mb-6 text-white">{children}</h1>
           ),
@@ -27,14 +27,12 @@ function MarkdownRenderer({ content }) {
             </h4>
           ),
 
-          // 본문
           p: ({ children }) => (
             <p className="text-lg leading-relaxed mb-4 text-gray-300">
               {children}
             </p>
           ),
 
-          // 리스트
           ul: ({ children }) => (
             <ul className="list-disc list-inside space-y-2 mb-4 text-gray-300 text-lg">
               {children}
@@ -47,8 +45,8 @@ function MarkdownRenderer({ content }) {
           ),
           li: ({ children }) => <li className="leading-relaxed">{children}</li>,
 
-          // 코드 (인라인)
           code: ({ inline, className, children, ...props }) => {
+            // inline 코드
             if (inline) {
               return (
                 <code
@@ -59,21 +57,23 @@ function MarkdownRenderer({ content }) {
                 </code>
               );
             }
+            // 코드 블록 — rehype-highlight가 className에 language-xxx를 넣어줌
             return (
-              <code className={className} {...props}>
+              <code
+                className={`${className || ""} text-sm leading-relaxed`}
+                {...props}
+              >
                 {children}
               </code>
             );
           },
 
-          // 코드 블록
           pre: ({ children }) => (
-            <pre className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-4 overflow-x-auto text-sm">
+            <pre className="bg-[#0d1117] border border-gray-800 rounded-lg p-5 mb-4 overflow-x-auto">
               {children}
             </pre>
           ),
 
-          // 테이블
           table: ({ children }) => (
             <div className="overflow-x-auto mb-4">
               <table className="w-full border-collapse">{children}</table>
@@ -93,17 +93,14 @@ function MarkdownRenderer({ content }) {
             </td>
           ),
 
-          // 인용
           blockquote: ({ children }) => (
             <blockquote className="border-l-4 border-blue-500 pl-4 py-1 mb-4 text-gray-400 italic">
               {children}
             </blockquote>
           ),
 
-          // 구분선
           hr: () => <hr className="border-gray-700 my-6" />,
 
-          // 링크
           a: ({ href, children }) => (
             <a
               href={href}
@@ -115,7 +112,6 @@ function MarkdownRenderer({ content }) {
             </a>
           ),
 
-          // 이미지
           img: ({ src, alt }) => (
             <img
               src={src}
@@ -124,7 +120,6 @@ function MarkdownRenderer({ content }) {
             />
           ),
 
-          // 강조
           strong: ({ children }) => (
             <strong className="font-bold text-white">{children}</strong>
           ),
@@ -132,7 +127,6 @@ function MarkdownRenderer({ content }) {
             <em className="italic text-gray-200">{children}</em>
           ),
 
-          // 체크리스트 (GFM)
           input: ({ checked, ...props }) => (
             <input
               type="checkbox"

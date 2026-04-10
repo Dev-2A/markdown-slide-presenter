@@ -29,6 +29,16 @@ function greet(name) {
 console.log(greet('개발자'));
 \`\`\`
 
+\`\`\`python
+def fibonacci(n):
+    a, b = 0, 1
+    for _ in range(n):
+        yield a
+        a, b = b, a + b
+
+print(list(fibonacci(10)))
+\`\`\`
+
 ---
 
 ## 📊 테이블 예시
