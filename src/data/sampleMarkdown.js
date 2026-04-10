@@ -20,6 +20,10 @@ const sampleMarkdown = `# 🎬 Markdown Slide Presenter
 - 🎙️ 발표자 모드
 - ▶️ 전체화면 프레젠테이션
 
+???
+
+주요 기능을 하나씩 설명합니다. 특히 발표자 모드와 전체화면은 실제 발표 시 유용합니다.
+
 ---
 
 ## 💻 코드 블록 예시
@@ -69,6 +73,10 @@ print(list(fibonacci(10)))
 - [x] 마크다운 파싱
 - [ ] 발표자 모드 구현 중
 
+???
+
+마크다운의 다양한 문법을 지원합니다. GFM(GitHub Flavored Markdown) 확장 문법도 사용 가능합니다.
+
 ---
 
 ## 🔢 순서 목록 & 키보드 단축키
@@ -82,7 +90,6 @@ print(list(fibonacci(10)))
 |--------|------|
 | <kbd>←</kbd> <kbd>→</kbd> | 이전 / 다음 슬라이드 |
 | <kbd>Home</kbd> / <kbd>End</kbd> | 첫 / 마지막 슬라이드 |
-| <kbd>F</kbd> | 전체화면 토글 |
 | <kbd>Esc</kbd> | 전체화면 종료 |
 
 ---
@@ -93,6 +100,10 @@ print(list(fibonacci(10)))
 멋진 발표를 만들어보세요.
 
 *Made with 🥤 and ❤️*
+
+???
+
+질의응답 시간을 갖겠습니다. 감사합니다!
 `;
 
 export default sampleMarkdown;
