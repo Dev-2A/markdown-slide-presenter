@@ -1,23 +1,38 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import Header from "./components/Layout/Header";
 import MarkdownEditor from "./components/Editor/MarkdownEditor";
 import SlidePreview from "./components/Slide/SlidePreview";
 import SlideThumbnail from "./components/Slide/SlideThumbnail";
 import PresentationMode from "./components/Presenter/PresentationMode";
 import PresenterMode from "./components/Presenter/PresenterMode";
+import ShareModal from "./components/Layout/ShareModal";
 import { parseSlides } from "./utils/parseSlides";
 import { useSlideNavigation } from "./hooks/useSlideNavigation";
 import { useKeyboardNavigation } from "./hooks/useKeyboardNavigation";
+import { loadFromURL } from "./utils/urlShare";
 import sampleMarkdown from "./data/sampleMarkdown";
 
 function App() {
-  const [markdown, setMarkdown] = useState(sampleMarkdown);
+  // URL에서 마크다운 로드 시도
+  const initial = loadFromURL();
+
+  const [markdown, setMarkdown] = useState(initial.markdown || sampleMarkdown);
   const [showThumbnails, setShowThumbnails] = useState(true);
   const [presentationMode, setPresentationMode] = useState(false);
   const [presenterMode, setPresenterMode] = useState(false);
+  const [showShareModal, setShowShareModal] = useState(false);
 
   const slides = parseSlides(markdown);
   const nav = useSlideNavigation(slides.length);
+
+  // URL에서 슬라이드 번호 복원
+  useEffect(() => {
+    if (initial.markdown && initial.slideIndex > 0) {
+      nav.goTo(initial.slideIndex);
+    }
+    // 초기 1회만 실행
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const isOverlay = presentationMode || presenterMode;
 
@@ -26,7 +41,7 @@ function App() {
     goPrev: nav.goPrev,
     goFirst: nav.goFirst,
     goLast: nav.goLast,
-    enabled: !isOverlay,
+    enabled: !isOverlay && !showShareModal,
   });
 
   const handlePresent = useCallback(() => {
@@ -49,9 +64,12 @@ function App() {
     setPresenterMode(false);
   }, []);
 
+  const handleShare = useCallback(() => {
+    setShowShareModal(true);
+  }, []);
+
   return (
     <div className="h-screen flex flex-col bg-gray-950 text-gray-100">
-      {/* 프레젠테이션 모드 */}
       {presentationMode && (
         <PresentationMode
           slides={slides}
@@ -65,7 +83,6 @@ function App() {
         />
       )}
 
-      {/* 발표자 모드 */}
       {presenterMode && (
         <PresenterMode
           slides={slides}
@@ -79,9 +96,18 @@ function App() {
         />
       )}
 
+      {showShareModal && (
+        <ShareModal
+          markdown={markdown}
+          currentSlide={nav.currentSlide}
+          onClose={() => setShowShareModal(false)}
+        />
+      )}
+
       <Header
         onPresent={handlePresent}
         onPresenterMode={handlePresenterMode}
+        onShare={handleShare}
         slideCount={slides.length}
         currentSlide={nav.currentSlide}
         showThumbnails={showThumbnails}

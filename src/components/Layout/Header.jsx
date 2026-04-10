@@ -1,6 +1,7 @@
 function Header({
   onPresent,
   onPresenterMode,
+  onShare,
   slideCount,
   currentSlide,
   showThumbnails,
@@ -33,6 +34,13 @@ function Header({
           title="슬라이드 목록 토글"
         >
           🗂️
+        </button>
+        <button
+          onClick={onShare}
+          className="px-3 py-1.5 text-sm bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-md transition-colors cursor-pointer"
+          title="슬라이드 공유"
+        >
+          🔗 공유
         </button>
         <button
           onClick={onPresenterMode}
