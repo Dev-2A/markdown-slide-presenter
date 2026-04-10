@@ -49,6 +49,7 @@ function App() {
             currentSlide={nav.currentSlide}
             onNext={nav.goNext}
             onPrev={nav.goPrev}
+            onGoTo={nav.goTo}
             isFirst={nav.isFirst}
             isLast={nav.isLast}
           />

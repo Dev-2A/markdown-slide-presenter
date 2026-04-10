@@ -84,3 +84,19 @@
   background: #374151;
   border-radius: 2px;
 }
+
+/* 슬라이드 전환 애니메이션 */
+.slide-enter {
+  animation: slideIn 0.25s ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
