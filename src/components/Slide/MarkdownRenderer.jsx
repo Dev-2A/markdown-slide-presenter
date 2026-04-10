@@ -11,7 +11,7 @@ function MarkdownRenderer({ content }) {
         rehypePlugins={[rehypeHighlight, rehypeRaw]}
         components={{
           h1: ({ children }) => (
-            <h1 className="text-4xl font-bold mb-6 text-white">{children}</h1>
+            <h1 className="text-4xl font-bold mb-6">{children}</h1>
           ),
           h2: ({ children }) => (
             <h2 className="text-3xl font-bold mb-5 text-white">{children}</h2>
@@ -46,7 +46,6 @@ function MarkdownRenderer({ content }) {
           li: ({ children }) => <li className="leading-relaxed">{children}</li>,
 
           code: ({ inline, className, children, ...props }) => {
-            // inline 코드
             if (inline) {
               return (
                 <code
@@ -57,10 +56,13 @@ function MarkdownRenderer({ content }) {
                 </code>
               );
             }
-            // 코드 블록 — rehype-highlight가 className에 language-xxx를 넣어줌
+            // className에서 언어명 추출 (예: "hljs language-javascript" → "javascript")
+            const lang =
+              className?.replace(/hljs\s*/, "").replace("language-", "") || "";
             return (
               <code
                 className={`${className || ""} text-sm leading-relaxed`}
+                data-language={lang}
                 {...props}
               >
                 {children}
@@ -75,49 +77,62 @@ function MarkdownRenderer({ content }) {
           ),
 
           table: ({ children }) => (
-            <div className="overflow-x-auto mb-4">
+            <div className="overflow-x-auto mb-4 rounded-lg border border-gray-700">
               <table className="w-full border-collapse">{children}</table>
             </div>
           ),
           thead: ({ children }) => (
-            <thead className="bg-gray-800">{children}</thead>
+            <thead className="bg-gray-800/80">{children}</thead>
           ),
-          th: ({ children }) => (
-            <th className="border border-gray-700 px-4 py-2 text-left text-sm font-semibold text-gray-200">
+          th: ({ children, style }) => (
+            <th
+              className="border-b border-gray-700 px-4 py-2.5 text-sm font-semibold text-gray-200"
+              style={style}
+            >
               {children}
             </th>
           ),
-          td: ({ children }) => (
-            <td className="border border-gray-700 px-4 py-2 text-sm text-gray-300">
+          td: ({ children, style }) => (
+            <td
+              className="border-b border-gray-800 px-4 py-2 text-sm text-gray-300"
+              style={style}
+            >
               {children}
             </td>
           ),
 
           blockquote: ({ children }) => (
-            <blockquote className="border-l-4 border-blue-500 pl-4 py-1 mb-4 text-gray-400 italic">
+            <blockquote className="border-l-4 border-blue-500 pl-4 py-2 mb-4 bg-blue-500/5 rounded-r-lg text-gray-400 italic">
               {children}
             </blockquote>
           ),
 
-          hr: () => <hr className="border-gray-700 my-6" />,
+          hr: () => <hr className="my-6" />,
 
           a: ({ href, children }) => (
             <a
               href={href}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-blue-400 hover:text-blue-300 underline"
+              className="text-blue-400 hover:text-blue-300 underline underline-offset-2"
             >
               {children}
             </a>
           ),
 
           img: ({ src, alt }) => (
-            <img
-              src={src}
-              alt={alt}
-              className="max-w-full h-auto rounded-lg mx-auto my-4"
-            />
+            <figure className="my-4">
+              <img
+                src={src}
+                alt={alt}
+                className="max-w-full max-h-100 h-auto rounded-lg mx-auto shadow-lg"
+              />
+              {alt && alt !== "" && (
+                <figcaption className="text-center text-sm text-gray-500 mt-2">
+                  {alt}
+                </figcaption>
+              )}
+            </figure>
           ),
 
           strong: ({ children }) => (
@@ -125,6 +140,9 @@ function MarkdownRenderer({ content }) {
           ),
           em: ({ children }) => (
             <em className="italic text-gray-200">{children}</em>
+          ),
+          del: ({ children }) => (
+            <del className="text-gray-500 line-through">{children}</del>
           ),
 
           input: ({ checked, ...props }) => (
