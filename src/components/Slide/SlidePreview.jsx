@@ -1,3 +1,5 @@
+import MarkdownRenderer from "./MarkdownRenderer";
+
 function SlidePreview({
   slides,
   currentSlide,
@@ -35,14 +37,12 @@ function SlidePreview({
         </div>
       </div>
 
-      <div className="flex-1 flex items-center justify-center p-8 overflow-auto">
-        <div className="w-full max-w-2xl">
+      <div className="flex-1 flex items-center justify-center p-8 overflow-auto bg-gray-950">
+        <div className="w-full max-w-3xl bg-gray-900/50 rounded-2xl p-10 min-h-100 flex flex-col justify-center border border-gray-800/50 shadow-2xl">
           {slide ? (
-            <div className="text-gray-300 whitespace-pre-wrap">
-              {slide.content}
-            </div>
+            <MarkdownRenderer content={slide.content} />
           ) : (
-            <p className="text-gray-600 text-center">
+            <p className="text-gray-600 text-center text-lg">
               마크다운을 입력하면 슬라이드가 여기에 표시됩니다.
             </p>
           )}
