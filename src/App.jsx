@@ -4,6 +4,7 @@ import MarkdownEditor from "./components/Editor/MarkdownEditor";
 import SlidePreview from "./components/Slide/SlidePreview";
 import SlideThumbnail from "./components/Slide/SlideThumbnail";
 import PresentationMode from "./components/Presenter/PresentationMode";
+import PresenterMode from "./components/Presenter/PresenterMode";
 import { parseSlides } from "./utils/parseSlides";
 import { useSlideNavigation } from "./hooks/useSlideNavigation";
 import { useKeyboardNavigation } from "./hooks/useKeyboardNavigation";
@@ -13,16 +14,19 @@ function App() {
   const [markdown, setMarkdown] = useState(sampleMarkdown);
   const [showThumbnails, setShowThumbnails] = useState(true);
   const [presentationMode, setPresentationMode] = useState(false);
+  const [presenterMode, setPresenterMode] = useState(false);
 
   const slides = parseSlides(markdown);
   const nav = useSlideNavigation(slides.length);
+
+  const isOverlay = presentationMode || presenterMode;
 
   useKeyboardNavigation({
     goNext: nav.goNext,
     goPrev: nav.goPrev,
     goFirst: nav.goFirst,
     goLast: nav.goLast,
-    enabled: !presentationMode,
+    enabled: !isOverlay,
   });
 
   const handlePresent = useCallback(() => {
@@ -35,9 +39,15 @@ function App() {
     setPresentationMode(false);
   }, []);
 
-  const handlePresenterMode = () => {
-    console.log("발표자 모드");
-  };
+  const handlePresenterMode = useCallback(() => {
+    if (slides.length > 0) {
+      setPresenterMode(true);
+    }
+  }, [slides.length]);
+
+  const handleExitPresenter = useCallback(() => {
+    setPresenterMode(false);
+  }, []);
 
   return (
     <div className="h-screen flex flex-col bg-gray-950 text-gray-100">
@@ -52,6 +62,20 @@ function App() {
           isFirst={nav.isFirst}
           isLast={nav.isLast}
           onExit={handleExitPresentation}
+        />
+      )}
+
+      {/* 발표자 모드 */}
+      {presenterMode && (
+        <PresenterMode
+          slides={slides}
+          currentSlide={nav.currentSlide}
+          onNext={nav.goNext}
+          onPrev={nav.goPrev}
+          onGoTo={nav.goTo}
+          isFirst={nav.isFirst}
+          isLast={nav.isLast}
+          onExit={handleExitPresenter}
         />
       )}
 
